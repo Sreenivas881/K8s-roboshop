@@ -1,11 +1,12 @@
+
 apiVersion: v1
 kind: Secret
 metadata:
   name: mysql
   namespace: roboshop
 type: Opaque
-Data:
-  MYSQL_ROOT_PASSWORD:"cm9ib3Nob0AxcAo=" 
+data:
+  MYSQL_ROOT_PASSWORD: "cm9ib3Nob0AxcAo="
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -21,43 +22,37 @@ spec:
   selector:
     matchLabels:
       project: roboshop
-    component: mysql
-    tier: db
+      component: mysql
+      tier: db
   template:
     metadata:
       labels:
         project: roboshop
-    component: mysql
-    tier: db
+        component: mysql
+        tier: db
     spec:
       containers:
-      - name: mysql
-        image: sreenivasa416/mysql:1.0.0
-        env:
-        - secretRef:
-            name: mysql
-        resources:
-          requests:
-            cpu: "100m"
-            memory: "128Mi"
-          limits:
-            cpu: "100m"
-            memory: "128Mi"
-        ports:
-        - containerPort: 80
+        - name: mysql
+          image: sreenivasa416/mysql:1.0.0
+          ports:
+            - containerPort: 3306
+          envFrom:
+            - secretRef:
+                name: mysql
+          
 ---
 apiVersion: v1
-kind: service
+kind: Service
 metadata:
   name: mysql
   namespace: roboshop
 spec:
-  # this service will go and find the pods with below selector labels
   selector:
     project: roboshop
-    components: frontend
-    version: v1
+    component: mysql
+    tier: db
   ports:
-  - protocal: TCP
-    port: 3306 # service port
-    targetPort: 3306 # container port
+    - protocol: TCP
+      port: 3306
+      targetPort: 3306
+
